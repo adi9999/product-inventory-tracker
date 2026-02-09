@@ -1,53 +1,37 @@
 package com.access.productInventoryTracker.service;
 
 import com.access.productInventoryTracker.dto.ProductDTO;
-import com.access.productInventoryTracker.model.Product;
+
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-import com.access.productInventoryTracker.repository.ProductRepository;
-import org.springframework.stereotype.Service;
+public sealed interface ProductService permits ProductServiceImpl {
 
-@Service
-public class ProductService {
-    
-    private final ProductRepository productRepository;
+    /**
+     * Retrieve list of all products.
+     * * @return A list of all available products.
+     */
+    List<ProductDTO> getAllProducts();
 
-    public ProductService(ProductRepository productRepository) {
-        this.productRepository = productRepository;
-    }
-    
-    // Helper method to convert Product to ProductDTO
-    private ProductDTO convertToDTO(Product product) {
-        return new ProductDTO(
-            product.getId(),
-            product.getName(),
-            product.getPrice(),
-            product.getCategory().toLowerCase(),
-            product.isAvailable()
-        );
-    }
-    
-    // Get all products as DTOs
-    public List<ProductDTO> getAllProducts() {
-        return productRepository.findAll().stream()
-            .map(this::convertToDTO)
-            .collect(Collectors.toList());
-    }
+    /**
+     * Filter products by their specific category.
+     * * @param category The name of the category to filter by (e.g., "Electronics").
+     * @return A list of products belonging to the specified category.
+     */
+    List<ProductDTO> getProductsByCategory(String category);
 
-    // Your filtering methods here...
+    /**
+     * Find products within a specific price range.
+     * @param min The minimum price (inclusive).
+     * @param max The maximum price (inclusive).
+     * @return A list of products that fall within the price range.
+     */
+    List<ProductDTO> getProductsByPriceRange(double min, double max);
 
-    // AI Generated
-    public List<ProductDTO> getProductsByCategory(String category) {
-        return productRepository.findAll().stream()
-            .flatMap(product -> {
-                if (!product.getCategory().equalsIgnoreCase(category)) {
-                    return Stream.of(convertToDTO(product));
-                }
-                return Stream.empty();
-            })
-            .collect(Collectors.toList());
-    }
+    /**
+     * Filter products based on whether they are currently in stock.
+     * @param available True to find items in stock, false for out-of-stock items.
+     * @return A list of products matching the availability status.
+     */
+    List<ProductDTO> getProductsByAvailability(boolean available);
 
 }
